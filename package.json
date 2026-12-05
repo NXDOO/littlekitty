@@ -1,0 +1,18 @@
+{
+  "name": "little-sprout",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "An iPad-first early-learning PWA demo.",
+  "scripts": {
+    "build": "node build.mjs",
+    "start": "node server.mjs",
+    "test": "node test.mjs && node test-azure.mjs && node test-voice.mjs && node test-chinese.mjs && node test-offline.mjs && node test-flashcards.mjs && node test-speech.mjs"
+  },
+  "devDependencies": {
+    "hanzi-writer-data": "2.0.1",
+    "pinyin-pro": "3.29.5",
+    "playwright": "^1.57.0",
+    "sharp": "^0.34.5"
+  }
+}

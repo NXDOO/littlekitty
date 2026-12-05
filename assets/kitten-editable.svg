@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="300" height="275" class="cat-art" viewBox="0 0 300 275" role="img" aria-label="小橘，戴着粉色蝴蝶结的奶油橘色小猫女孩">
+  <defs>
+    <linearGradient id="kitten-fur" x1="0" y1="0" x2=".3" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#ffe2b7"/><stop offset="1" stop-color="#f6bd82"/></linearGradient>
+    <linearGradient id="kitten-iris" x1="0" y1="0" x2="0" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#654536"/><stop offset=".6" stop-color="#8f6049"/><stop offset="1" stop-color="#d8a465"/></linearGradient>
+    <linearGradient id="kitten-bow" x1="0" y1="0" x2="1" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#f8c5cc"/><stop offset="1" stop-color="#e898ad"/></linearGradient>
+  </defs>
+  <ellipse cx="151" cy="255" rx="70" ry="9" fill="#aebd8d" opacity=".28"/>
+  <g class="cat-tail" fill="none" stroke-linecap="round">
+    <path d="M193 232q62 15 62-23 0-25-18-20" stroke="#ca966a" stroke-width="23"/>
+    <path d="M193 232q62 15 62-23 0-25-18-20" stroke="#f7c38c" stroke-width="18"/>
+    <path d="m239 234 9-9m-3-18 10-1" stroke="#e5aa73" stroke-width="5"/>
+  </g>
+  <path d="M120 175q-22 13-21 39-12 13-7 27 5 13 29 11l29-1 29 1q24 2 29-11 5-14-7-27 1-26-21-39Z" fill="url(#kitten-fur)" stroke="#ca966a" stroke-width="2.5" stroke-linejoin="round"/>
+  <ellipse cx="150" cy="216" rx="31" ry="31" fill="#fff6e8"/>
+  <path d="M110 215q-13 9-10 20 2 8 15 9m75-29q13 9 10 20-2 8-15 9" fill="none" stroke="#d4a47b" stroke-width="2" stroke-linecap="round"/>
+  <path d="M124 178q-10 29-5 58 1 10 13 10 12 0 12-10l-1-56m33-2q10 29 5 58-1 10-13 10-12 0-12-10l1-56" fill="#ffe3bd" stroke="#ca966a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="m127 238v6m8-6v6m30-6v6m8-6v6" stroke="#d6aa83" stroke-width="1.6" stroke-linecap="round"/>
+  <g class="cat-head">
+    <path d="M65 109q-7-21 0-42l3-32q1-13 13-5l35 32q34-14 68 0l35-32q12-8 13 5l3 32q8 23 0 43 15 25-2 49-20 33-83 34-65-1-85-34-16-24 0-50Z" fill="url(#kitten-fur)" stroke="#ca966a" stroke-width="2.5" stroke-linejoin="round"/>
+    <path d="m78 43 5 40 22-15q-16-11-27-25m144 0-27 25 22 15Z" fill="#efb6b2"/>
+    <path d="M123 64q2 15 9 20m18-23v24m26-21q-2 15-9 20" fill="none" stroke="#e6ab74" stroke-width="5.5" stroke-linecap="round"/>
+    <path d="m65 118 16 5m-16 10 14 3m156-18-16 5m16 10-14 3" fill="none" stroke="#e7ae7d" stroke-width="4" stroke-linecap="round"/>
+    <path d="M92 145q14-18 37-9 21 8 42 0 23-9 37 9 14 28-16 36-42 14-84 0-30-8-16-36Z" fill="#fff7eb"/>
+    <g class="cat-eye">
+      <ellipse cx="110" cy="120" rx="22" ry="27" fill="#fffdf5" stroke="#bc8d72" stroke-width="1.8"/>
+      <g class="cat-gaze">
+        <ellipse cx="112" cy="121" rx="16.5" ry="23" fill="url(#kitten-iris)"/>
+        <ellipse cx="113" cy="117" rx="10.5" ry="16.5" fill="#49382f"/>
+        <ellipse cx="106" cy="109" rx="7" ry="8" fill="#fffefb"/>
+        <circle cx="120" cy="127" r="3.5" fill="#fff5df"/>
+        <circle cx="103" cy="132" r="1.7" fill="#ffe0a2"/>
+      </g>
+      <path d="M90 105q-5-1-7-6m9 2q-4-3-4-7" fill="none" stroke="#a9785e" stroke-width="2.5" stroke-linecap="round"/>
+    </g>
+    <g class="cat-eye">
+      <ellipse cx="190" cy="120" rx="22" ry="27" fill="#fffdf5" stroke="#bc8d72" stroke-width="1.8"/>
+      <g class="cat-gaze">
+        <ellipse cx="188" cy="121" rx="16.5" ry="23" fill="url(#kitten-iris)"/>
+        <ellipse cx="189" cy="117" rx="10.5" ry="16.5" fill="#49382f"/>
+        <ellipse cx="182" cy="109" rx="7" ry="8" fill="#fffefb"/>
+        <circle cx="196" cy="127" r="3.5" fill="#fff5df"/>
+        <circle cx="179" cy="132" r="1.7" fill="#ffe0a2"/>
+      </g>
+      <path d="M210 105q5-1 7-6m-9 2q4-3 4-7" fill="none" stroke="#a9785e" stroke-width="2.5" stroke-linecap="round"/>
+    </g>
+    <ellipse cx="84" cy="151" rx="14" ry="8" fill="#efaeb0" opacity=".75"/>
+    <ellipse cx="216" cy="151" rx="14" ry="8" fill="#efaeb0" opacity=".75"/>
+    <path d="M144 147q6-4 12 0l-6 6Z" fill="#cb8a8b" stroke="#cb8a8b" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M150 153v5q-7 8-13 1m13-1q7 8 13 1" fill="none" stroke="#b28570" stroke-width="2" stroke-linecap="round"/>
+    <path d="m95 155-22-3m23 11-20 4m129-12 22-3m-23 11 20 4" fill="none" stroke="#c79b80" stroke-width="1.8" stroke-linecap="round"/>
+    <g transform="translate(214 67) rotate(15)">
+      <path d="M-6 3q-6 8-11 23l7-3 4 8Q1 17 2 6Z" fill="#f1afbe" stroke="#cc92a0" stroke-width="1.5" stroke-linejoin="round"/>
+      <path d="M5 3q8 6 18 20l-8-2v9Q5 20-2 7Z" fill="#f6bdc9" stroke="#cc92a0" stroke-width="1.5" stroke-linejoin="round"/>
+      <path d="M0 0q-33-29-34-7-2 23 34 7 32-29 34-7 2 23-34 7" fill="url(#kitten-bow)" stroke="#cc92a0" stroke-width="1.8"/>
+      <path d="m-20-8 14 6m25-6L6-2" stroke="#e19bac" stroke-width="2" stroke-linecap="round"/>
+      <ellipse rx="7" ry="8" fill="#f9d1d6" stroke="#cc92a0" stroke-width="1.8"/>
+    </g>
+  </g>
+  <path d="M139 188q11 6 22 0" fill="none" stroke="#e8a8b4" stroke-width="5" stroke-linecap="round"/>
+  <path d="M150 198c-11-11-17 4 0 11 17-7 11-22 0-11" fill="#efb6c0" stroke="#cc92a0" stroke-width="1.2"/>
+</svg>
