@@ -10,6 +10,7 @@ const MODES = {
   daily:{name:'日常对话',icon:'☀',subtitle:'A LITTLE CHAT',lang:'zh-CN',welcome:'我在这儿呢！今天有什么有趣的事情，想和我分享吗？',translation:''}
 };
 const MIC = '<svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><rect x="11" y="3" width="10" height="17" rx="5" fill="none" stroke="currentColor" stroke-width="2.3"/><path d="M7 15v2a9 9 0 0 0 18 0v-2M16 26v4m-5 0h10" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/></svg>';
+const SPINNER = '<svg class="voice-spinner" viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><circle cx="16" cy="16" r="12" fill="none" stroke="currentColor" stroke-width="2.5" opacity=".25"/><path d="M16 4a12 12 0 0 1 12 12" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>';
 
 export function mountVoiceChat(root, {isSoundOn}) {
   const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -42,10 +43,11 @@ export function mountVoiceChat(root, {isSoundOn}) {
   function updateControls() {
     if (disposed) return;
     const mic = find('#voice-mic');
-    mic.disabled = !supported() || !isAzureEnabled() || state!=='idle';
+    mic.disabled = !supported() || !isAzureEnabled() || !['idle','listening'].includes(state);
     mic.classList.toggle('listening',state==='listening');
-    mic.setAttribute('aria-label',state==='listening'?'正在听，停顿后自动发送':'开始语音输入');
-    mic.querySelector('span').textContent=state==='starting'?'正在连接语音…':state==='listening'?'正在听…':state==='finishing'?'正在确认这一句…':state==='thinking'?'小橘在想…':state==='speaking'?'小橘在说话…':'点击说话';
+    mic.setAttribute('aria-label',state==='listening'?'结束录音并发送':'开始语音输入');
+    mic.querySelector('svg').outerHTML=state==='listening'?SPINNER:MIC;
+    mic.querySelector('span').textContent=state==='starting'?'正在连接语音…':state==='listening'?'正在听…点击发送':state==='finishing'?'正在确认这一句…':state==='thinking'?'小橘在想…':state==='speaking'?'小橘在说话…':'点击说话';
     const cancel=find('#cancel-voice');
     cancel.hidden=state==='idle';
     cancel.textContent=state==='speaking'?'停止朗读':'取消本轮';
@@ -153,6 +155,7 @@ export function mountVoiceChat(root, {isSoundOn}) {
     if(state==='finishing')watchdog=setTimeout(()=>{if(state==='finishing'){stopCurrent();status('语音识别没有及时结束，请再试一次。',true);updateControls();}},8000);
   }
   async function listen() {
+    if(state==='listening'){finishListening();return;}
     if(state!=='idle' || !supported() || !isAzureEnabled())return;
     stopCurrent();
     const version=revision;
@@ -177,7 +180,7 @@ export function mountVoiceChat(root, {isSoundOn}) {
     session.onstart=()=>{
       if(disposed || version!==revision)return;
       state='listening';updateControls();
-      status('说完停顿 5 秒，小橘会自动接着聊。');
+      status('停顿约 5 秒后自动发送，也可以点击按钮发送。');
     };
     session.onresult=event=>{
       if(disposed || version!==revision)return;

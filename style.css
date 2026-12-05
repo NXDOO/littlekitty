@@ -147,12 +147,12 @@ main{min-height:calc(100svh - 108px);padding-bottom:26px}
 .mic-button{display:flex;align-items:center;justify-content:center;gap:14px;background:#527857;color:#fffef8;padding:18px 30px;border-radius:23px;min-height:72px;min-width:210px;font-size:17px;font-weight:600;box-shadow:0 5px 0 #355d3d}
 .mic-button:disabled{opacity:.5;cursor:not-allowed;box-shadow:none}
 .mic-button.listening{background:#bd7358;box-shadow:0 5px 0 #93563e}
-.mic-button.listening svg{animation:mic-listening 1.8s ease-in-out infinite}
+.mic-button.listening .voice-spinner{animation:voice-spin 1s linear infinite;transform-origin:center}
 .voice-status{font-size:13px;color:#718365;line-height:1.9;margin:18px 0 0}
 .voice-status.error{color:#9e4c3a}
 .voice-hint{font-size:11px;color:#99a18e;margin:8px 0 16px}
 .voice-disclosure{font-size:10px;color:#949c89;line-height:1.9;margin:8px 0 0}
-@keyframes mic-listening{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.65;transform:scale(.9)}}
+@keyframes voice-spin{to{transform:rotate(360deg)}}
 @media(max-width:850px){.voice-layout{grid-template-columns:190px minmax(0,1fr);gap:16px}.voice-aside{padding:20px 10px}.voice-mode{padding:14px 9px;gap:8px;font-size:14px}.voice-mode small{font-size:7px;letter-spacing:.7px}.voice-main{padding:20px}.voice-message{max-width:95%}}
 @media(max-width:650px){.voice-layout{grid-template-columns:1fr;gap:0}.voice-aside{padding:15px;margin-bottom:16px}.voice-aside>.eyebrow,.voice-aside h2,.voice-aside-pet,.voice-privacy{display:none}.voice-aside nav{display:flex;gap:7px}.voice-mode{margin:0;padding:12px 7px;justify-content:center;min-height:54px;font-size:12px;gap:6px}.mode-icon{height:28px;width:24px;border-radius:8px;font-size:17px}.voice-mode small{display:none}.voice-main{min-height:540px;padding:18px}.voice-heading h2{font-size:21px}.voice-message p{font-size:16px}.voice-messages{max-height:320px}.voice-connection{font-size:10px}}
 @media(max-width:700px){.brand small{display:none}.settings-button{font-size:10px;padding:8px;min-height:36px}.brand{font-size:17px;gap:6px}.header-right{gap:6px}}

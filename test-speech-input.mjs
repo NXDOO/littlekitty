@@ -36,6 +36,7 @@ for(const [name,engine,options] of [
           constructor(config){this.config=config;window.inputTest.sessions.push(this);}
           startContinuousRecognitionAsync(){if(window.inputTest.started)this.sessionStarted?.();}
           stopContinuousRecognitionAsync(done){
+            if(window.inputTest.finalOnStop)this.recognized?.(null,{result:{text:window.inputTest.finalOnStop,reason:1}});
             done();
           }
           close(){this.closed=true;}
@@ -63,8 +64,15 @@ for(const [name,engine,options] of [
     await page.waitForFunction(()=>window.inputTest.sessions.length===1);
     assert.equal(await page.evaluate(()=>window.inputTest.sessions[0].config.speechRecognitionLanguage),'en-US');
     assert.equal(await page.evaluate(()=>window.inputTest.sessions[0].config.properties[2]),'5000','Azure segments each utterance after five seconds of silence');
-    assert.equal(await mic.isDisabled(),true);
-    assert.match(await mic.innerText(),/正在听/);
+    assert.equal(await mic.isEnabled(),true);
+    assert.match(await mic.innerText(),/正在听…点击发送/);
+    assert.match(await page.locator('#voice-status').innerText(),/停顿约 5 秒后自动发送/);
+    assert.equal(await mic.locator('.voice-spinner').count(),1);
+    assert.equal(await mic.locator('.voice-spinner').evaluate(icon=>getComputedStyle(icon).animationName),'voice-spin');
+    await page.emulateMedia({reducedMotion:'reduce'});
+    assert.equal(await mic.locator('.voice-spinner').evaluate(icon=>getComputedStyle(icon).animationName),'none');
+    await page.emulateMedia({reducedMotion:'no-preference'});
+    await mic.screenshot({path:`test-results/${name}-listening-spinner.png`});
     await result('Hello',false);
     assert.match(await page.locator('#voice-transcript').innerText(),/Hello/);
     assert.equal(requests.length,0);
@@ -73,6 +81,7 @@ for(const [name,engine,options] of [
     assert.equal(requests.length,1);
     assert.equal(requests[0].messages.at(-1).content,'Hello Kitty.');
     assert.equal(await page.evaluate(()=>window.inputTest.tracks[0].stopped),true);
+    assert.equal(await mic.locator('.voice-spinner').count(),0,'Restore the idle microphone after the turn');
     await mic.click();
     await page.waitForFunction(()=>window.inputTest.sessions.length===2);
     await result('One more turn.',true);
@@ -85,10 +94,11 @@ for(const [name,engine,options] of [
     await mic.click();
     await page.waitForFunction(()=>window.inputTest.sessions.length===3);
     await result('A completed',false);
-    await page.clock.runFor(5000);
-    await result('A completed automatic turn.',true);
+    await page.evaluate(()=>window.inputTest.finalOnStop='A completed manual turn.');
+    await mic.click();
     await page.waitForFunction(()=>document.querySelector('#voice-status').textContent.includes('朗读已关闭'));
-    assert.equal(requests.at(-1).messages.at(-1).content,'A completed automatic turn.');
+    assert.equal(requests.at(-1).messages.at(-1).content,'A completed manual turn.','Manual send waits for finalized recognition');
+    await page.evaluate(()=>delete window.inputTest.finalOnStop);
 
     await page.evaluate(()=>window.inputTest.started=false);
     await mic.click();
