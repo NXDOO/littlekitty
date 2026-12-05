@@ -260,7 +260,7 @@ for(const [name,engine,options] of [
     await page.locator('.activity.cards').waitFor();
     const rows=await page.locator('.activity').evaluateAll(links=>links.map(link=>{
       const copy=link.querySelector('.activity-copy').getBoundingClientRect();
-      const preview=link.querySelector('.activity-preview').getBoundingClientRect();
+      const preview=link.querySelector('.activity-icon').getBoundingClientRect();
       return {top:link.getBoundingClientRect().top,left:copy.left,right:preview.left,centerDelta:Math.abs(copy.top+copy.height/2-preview.top-preview.height/2)};
     }));
     assert.ok(rows.every((row,index)=>row.right>row.left && row.centerDelta<2 && (!index || row.top>rows[index-1].top)),`Three horizontal rows with left text and right previews at ${viewport.width}`);

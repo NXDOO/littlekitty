@@ -86,11 +86,11 @@ function bindSearchClear(form) {
 }
 function home() {
   const activities = [
-    ['chinese','01 · CHINESE CHARACTERS','汉语字典','一笔一画，认识汉字朋友','<span class="preview-pinyin">hǎo</span><span class="preview-character">好</span>'],
-    ['english','02 · ENGLISH DICTIONARY','英语词典','查一查，发现单词的秘密','<strong>apple</strong><span class="preview-phonetic">/ˈæp.əl/</span><span>苹果</span>'],
-    ['cards','03 · WORD FLASHCARDS','背单词','翻一翻，把新朋友记心里','<strong>book</strong><span>书</span><span class="preview-flip">轻点翻面 ↻</span>']
+    ['chinese','01 · CHINESE CHARACTERS','汉语字典','一笔一画，认识汉字朋友','<span class="han-icon">字</span>'],
+    ['english','02 · ENGLISH DICTIONARY','英语词典','查一查，发现单词的秘密','<span class="abc-icon">Aa</span>'],
+    ['cards','03 · WORD FLASHCARDS','背单词','翻一翻，把新朋友记心里','<span class="card-icon">★</span>']
   ];
-  main.innerHTML = `<section class="home-heading"><h1>今天，想探索什么<em>？</em></h1></section><section class="home-grid"><aside class="companion"><div class="speech"><strong>嗨！很高兴见到你 👋</strong></div>${mascot}</aside><nav class="activities" aria-label="学习内容">${activities.map(([id,tag,title,sub,preview])=>`<a class="activity ${id}" href="#${id}"><div class="activity-copy"><span class="tag">${tag}</span><h2>${title}</h2><p>${sub}</p></div><div class="activity-preview preview-${id}" aria-hidden="true">${preview}</div></a>`).join('')}</nav></section>`;
+  main.innerHTML = `<section class="home-heading"><h1>今天，想探索什么<em>？</em></h1></section><section class="home-grid"><aside class="companion"><div class="speech"><strong>嗨！很高兴见到你 👋</strong></div>${mascot}</aside><nav class="activities" aria-label="学习内容">${activities.map(([id,tag,title,sub,icon])=>`<a class="activity ${id}" href="#${id}"><div class="activity-copy"><span class="tag">${tag}</span><h2>${title}</h2><p>${sub}</p></div><span class="activity-icon" aria-hidden="true">${icon}</span></a>`).join('')}</nav></section>`;
   mountKitten($('.pet-button'), () => {
     $('.speech strong').textContent = '嗨～小橘和你打招呼啦！';
   });
