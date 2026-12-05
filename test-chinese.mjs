@@ -45,6 +45,7 @@ for(const [name,engine,options] of [
     assert.equal(await page.locator('#han-search input').inputValue(),'好');
     assert.equal(await page.locator('#han-words .word-pill').count(),6,'The initial character should include bundled word combinations');
     assert.equal(await page.locator('#han-idioms .han-idiom').count(),4,'The initial character should include bundled idioms');
+    assert.equal(await page.locator('#han-words button,#han-idioms button').count(),0,'Hidden pronunciation should leave readable text, not inactive buttons');
     for(const [character,reading] of [['扑','pū'],['吕','lǚ'],['绿','lǜ']]){
       await page.locator('#han-search input').fill(character);
       await page.locator('#han-search button[type=submit]').click();
@@ -78,7 +79,7 @@ for(const [name,engine,options] of [
     await page.locator('#close-azure').click();
     assert.equal(requests.length,0,'Saving Azure settings must not perform an automatic lookup');
     await page.locator('#han-ai-retry').click();
-    await page.waitForFunction(()=>document.querySelectorAll('#han-words button').length===6);
+    await page.waitForFunction(()=>document.querySelectorAll('#han-words .word-pill').length===6);
     assert.equal(await page.locator('#han-idioms .han-idiom').count(),4);
     const idiomPositions=await page.locator('.han-idiom').evaluateAll(items=>items.map(item=>({x:item.getBoundingClientRect().x,y:item.getBoundingClientRect().y})));
     assert.ok(Math.abs(idiomPositions[0].y-idiomPositions[1].y)<1 && idiomPositions[1].x>idiomPositions[0].x,'Idioms should use a compact two-column layout');
@@ -98,7 +99,7 @@ for(const [name,engine,options] of [
     for(const nextMode of ['too-many-words','too-many-idioms','wrong-character','duplicate','malformed','filtered','rate']){
       mode=nextMode;await lookup('好');
       await page.waitForFunction(()=>document.querySelector('#han-ai-status')?.classList.contains('error'));
-      assert.equal(await page.locator('#han-words button,#han-idioms button').count(),0);
+      assert.equal(await page.locator('#han-words .word-pill,#han-idioms .han-idiom-title').count(),0);
       assert.equal(await page.locator('#han-ai-retry').isVisible(),true);
     }
     mode='markup';await lookup('好');

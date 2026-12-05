@@ -27,7 +27,7 @@ for(const [name,engine,options] of [
     await page.clock.setFixedTime(new Date(now));
     await page.goto('http://127.0.0.1:4173/#cards');
     await page.locator('#flip').waitFor();
-    await page.locator('#sound').click();
+    assert.equal(await page.locator('#sound').isVisible(),false);
     assert.equal(await page.locator('#main').locator('.page-top p,.page-badge,.review-note,.big-emoji,#flip img').count(),0);
     assert.doesNotMatch(await page.locator('.review-status').innerText(),/慢慢来|记得更牢/);
     assert.deepEqual(await page.locator('#flip').evaluate(card=>{

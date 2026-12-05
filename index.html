@@ -17,7 +17,7 @@
   <div class="app">
     <header>
       <a class="brand" href="#home" aria-label="小橘学伴首页"><svg class="brand-mark" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path d="M6 20V7a2 2 0 0 1 3.3-1.5L18 13a31 31 0 0 1 12 0l8.7-7.5A2 2 0 0 1 42 7v13a23 23 0 0 1 2 10c0 10-6 15-20 15S4 40 4 30a23 23 0 0 1 2-10Z"/></svg> 小橘学伴</a>
-      <div class="header-right"><button class="settings-button" id="parent-settings" aria-label="家长设置">家长设置</button><button class="sound-switch" id="sound" type="button" role="switch" aria-label="语音" aria-checked="true"><span>语音</span><span class="switch-track" aria-hidden="true"><span></span></span><span class="switch-state" aria-hidden="true">开</span></button></div>
+      <div class="header-right"><button class="settings-button" id="parent-settings" aria-label="家长设置">家长设置</button><button class="sound-switch" id="sound" type="button" role="switch" aria-label="语音" aria-checked="true" hidden><span>语音</span><span class="switch-track" aria-hidden="true"><span></span></span><span class="switch-state" aria-hidden="true">开</span></button></div>
     </header>
     <main id="main"></main>
   </div>
@@ -38,7 +38,7 @@
       <div class="result-actions"><button class="primary" id="enable-azure" type="submit">保存设置</button><button class="secondary" id="clear-azure" type="button">清除设置</button></div>
       </form>
     </details>
-    <details class="connection-settings history-settings" id="speech-settings">
+    <details class="connection-settings history-settings" id="speech-settings" hidden>
       <summary class="connection-summary"><strong>女生童声</strong></summary>
       <form id="speech-form" autocomplete="off">
         <label for="speech-region">Speech 资源区域</label><select id="speech-region" required></select>

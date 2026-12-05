@@ -31,7 +31,17 @@ for(const [name,engine,options] of [
   page.on('pageerror',error=>errors.push(error.message));
   await page.goto('http://127.0.0.1:4173');
   await page.locator('.activity').last().waitFor();
-  assert.equal(await page.locator('.activity').count(),4);
+  assert.equal(await page.locator('.activity').count(),3);
+  assert.deepEqual(await page.locator('.activity').evaluateAll(links=>links.map(link=>link.getAttribute('href'))),['#chinese','#english','#cards']);
+  assert.equal(await page.locator('#sound').isVisible(),false);
+  await page.evaluate(()=>localStorage.setItem('sprout-speech-settings',JSON.stringify({region:'eastus',key:'test-only-saved-speech-key',enabled:true})));
+  await page.evaluate(async()=>{await (await import('./chat-history.js')).saveTranscript('english','Keep this saved conversation.');});
+  const savedSpeech=await page.evaluate(()=>localStorage.getItem('sprout-speech-settings'));
+  await page.locator('#parent-settings').click();
+  assert.equal(await page.locator('#speech-settings').isVisible(),false);
+  assert.equal(await page.locator('#azure-connection').isVisible(),true,'Dictionary Azure configuration remains available');
+  assert.equal(await page.locator('.offline-settings').isVisible(),true);
+  await page.locator('#close-azure').click();
   assert.equal(await page.locator('#help,#help-dialog').count(),0);
   assert.equal(await page.locator('.home-heading h1').innerText(),'今天，想探索什么？');
   assert.ok((await page.locator('.home-grid').boundingBox()).y<=190,'Home activities should move upward without removing the heading');
@@ -40,7 +50,7 @@ for(const [name,engine,options] of [
       const [red,green,blue]=getComputedStyle(element).backgroundColor.match(/\d+/g).map(Number);
       return red>green+20 && blue>=green+10;
     };
-    return [document.querySelector('#parent-settings'),document.querySelector('.switch-track')].every(isPink);
+    return isPink(document.querySelector('#parent-settings'));
   });
   assert.equal(pinkControls,true,'Header controls should match the pink page theme');
   await page.locator('.cat-eye').waitFor();
@@ -178,16 +188,9 @@ for(const [name,engine,options] of [
   assert.equal(await page.locator('#word-result h2').innerText(),'apple','Clearing must not query or replace the current result');
   await page.locator('#word-search input').fill('apple');
   assert.doesNotMatch(await page.locator('main').innerText(),/本地示例|本地释义|无需调用 AI|单词探索站/);
-  await page.getByRole('button',{name:'听单词发音',exact:true}).click();
-  await page.getByRole('button',{name:'听例句发音',exact:true}).click();
-  assert.deepEqual(await page.evaluate(()=>window.pronunciationTest.spoken),[
-    {text:'apple',lang:'en-US'},{text:'I have a red apple.',lang:'en-US'}
-  ]);
-  await page.locator('#sound').click();
-  await page.locator('#pronounce').click();
-  await page.locator('#pronounce-example').click();
-  assert.equal(await page.evaluate(()=>window.pronunciationTest.spoken.length),2,'The voice toggle should also mute both dictionary controls');
-  await page.locator('#sound').click();
+  assert.equal(await page.locator('#pronounce').isVisible(),false);
+  assert.equal(await page.locator('#pronounce-example').isVisible(),false);
+  assert.deepEqual(await page.evaluate(()=>window.pronunciationTest.spoken),[]);
   for(const viewport of [{width:1024,height:768},{width:834,height:1194},{width:390,height:844}]){
     await page.setViewportSize(viewport);
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),`English overflow at ${viewport.width}`);
@@ -206,30 +209,23 @@ for(const [name,engine,options] of [
   await page.locator('#word-search input').fill('rabbit');
   await page.locator('#word-search button[type=submit]').click();
   assert.match(await page.locator('#word-result').innerText(),/兔子/);
-  await page.locator('#pronounce-example').click();
-  assert.deepEqual(await page.evaluate(()=>window.pronunciationTest.spoken.at(-1)),{text:'The rabbit has long ears.',lang:'en-US'});
   await page.locator('#add-word').click();
   assert.ok(await page.evaluate(()=>JSON.parse(localStorage.getItem('sprout-review')).rabbit));
   await page.locator('#word-search input').fill('<img src=x onerror=alert(1)>');
   await page.locator('#word-search button[type=submit]').click();
   assert.equal(await page.locator('#word-result img').count(),0);
   await page.locator('.back').click();
-  await page.getByRole('link',{name:/AI 对话/}).click();
-  await page.locator('#voice-title').waitFor();
-  assert.equal(await page.locator('[data-mode]').count(),3);
-  assert.equal(await page.locator('#voice-mic').isDisabled(),true);
-  assert.equal(await page.locator('#voice-connection,.page-top p,.page-badge').count(),0);
-  assert.doesNotMatch(await page.locator('main').innerText(),/语音小伙伴|说出你的想法|小橘陪你聊一聊|尚未连接 Azure/);
-  await page.locator('[data-mode="daily"]').click();
-  assert.match(await page.locator('#voice-title').innerText(),/日常对话/);
-  await page.locator('[data-mode="study"]').click();
-  assert.match(await page.locator('#voice-title').innerText(),/学习辅助/);
-  assert.equal(await page.locator('#talk-form,input[type="text"]').count(),0);
-  await page.locator('.back').click();
+  await page.goto('http://127.0.0.1:4173/#talk');
+  await page.locator('.activity.cards').waitFor();
+  assert.equal(new URL(page.url()).hash,'#home','Old installed conversation URLs return to the learning home');
+  assert.equal(await page.locator('#voice-mic,[data-mode]').count(),0);
+  assert.equal(await page.evaluate(()=>localStorage.getItem('sprout-speech-settings')),savedSpeech);
+  assert.equal(await page.evaluate(async()=>(await (await import('./chat-history.js')).listChatHistory()).total),1,'Hiding conversation must not delete its archive');
   await page.getByRole('link',{name:/背单词/}).click();
   assert.equal(await page.locator('[data-rating="good"]').isDisabled(),true);
   await page.locator('#flip').click();
   assert.match(await page.locator('#flip').innerText(),/兔子/);
+  assert.deepEqual(await page.evaluate(()=>window.pronunciationTest.spoken),[],'Flipping a card must not start hidden speech');
   const before=Date.now();
   await page.locator('[data-rating="good"]').click();
   const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('sprout-review')).rabbit);
@@ -261,6 +257,13 @@ for(const [name,engine,options] of [
     await page.setViewportSize(viewport);
     await page.goto('http://127.0.0.1:4173/#home');
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),`Overflow at ${viewport.width}`);
+    await page.locator('.activity.cards').waitFor();
+    const rows=await page.locator('.activity').evaluateAll(links=>links.map(link=>{
+      const copy=link.querySelector('.activity-copy').getBoundingClientRect();
+      const preview=link.querySelector('.activity-preview').getBoundingClientRect();
+      return {top:link.getBoundingClientRect().top,left:copy.left,right:preview.left,centerDelta:Math.abs(copy.top+copy.height/2-preview.top-preview.height/2)};
+    }));
+    assert.ok(rows.every((row,index)=>row.right>row.left && row.centerDelta<2 && (!index || row.top>rows[index-1].top)),`Three horizontal rows with left text and right previews at ${viewport.width}`);
     await page.screenshot({path:`test-results/${name}-${viewport.width}.png`,fullPage:true});
   }
   assert.deepEqual(errors,[]);

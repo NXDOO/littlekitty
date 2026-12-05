@@ -6,7 +6,8 @@ import {mountFlashcards} from './flashcards.js';
 import {startSpeech,cancelSpeech,suspendSpeech,mountSpeechSettings} from './speech.js';
 const $ = (selector) => document.querySelector(selector);
 const main = $('#main');
-let sound = true;
+const VOICE_FEATURES_ENABLED = false;
+let sound = VOICE_FEATURES_ENABLED;
 let writer = null;
 let stroke = 0;
 let hanLoad = 0;
@@ -85,12 +86,11 @@ function bindSearchClear(form) {
 }
 function home() {
   const activities = [
-    ['chinese','01 · CHINESE CHARACTERS','汉语字典','一笔一画，认识汉字朋友','<span class="han-icon">字</span>'],
-    ['english','02 · ENGLISH DICTIONARY','英语词典','听一听，发现单词的秘密','<span class="abc-icon">Aa</span>'],
-    ['talk','03 · AI COMPANION','AI 对话','英语、日常、学习，开口就能聊','<span class="chat-icon">Hi!</span>'],
-    ['cards','04 · WORD FLASHCARDS','背单词','翻一翻，把新朋友记心里','<span class="card-icon">★</span>']
+    ['chinese','01 · CHINESE CHARACTERS','汉语字典','一笔一画，认识汉字朋友','<span class="preview-pinyin">hǎo</span><span class="preview-character">好</span>'],
+    ['english','02 · ENGLISH DICTIONARY','英语词典','查一查，发现单词的秘密','<strong>apple</strong><span class="preview-phonetic">/ˈæp.əl/</span><span>苹果</span>'],
+    ['cards','03 · WORD FLASHCARDS','背单词','翻一翻，把新朋友记心里','<strong>book</strong><span>书</span><span class="preview-flip">轻点翻面 ↻</span>']
   ];
-  main.innerHTML = `<section class="home-heading"><h1>今天，想探索什么<em>？</em></h1></section><section class="home-grid"><aside class="companion"><div class="speech"><strong>嗨！很高兴见到你 👋</strong></div>${mascot}</aside><div class="activities">${activities.map(([id,tag,title,sub,icon])=>`<a class="activity ${id}" href="#${id}"><span class="tag">${tag}</span><h2>${title}</h2><p>${sub}</p><div class="activity-bottom"><span class="activity-icon">${icon}</span></div></a>`).join('')}</div></section>`;
+  main.innerHTML = `<section class="home-heading"><h1>今天，想探索什么<em>？</em></h1></section><section class="home-grid"><aside class="companion"><div class="speech"><strong>嗨！很高兴见到你 👋</strong></div>${mascot}</aside><nav class="activities" aria-label="学习内容">${activities.map(([id,tag,title,sub,preview])=>`<a class="activity ${id}" href="#${id}"><div class="activity-copy"><span class="tag">${tag}</span><h2>${title}</h2><p>${sub}</p></div><div class="activity-preview preview-${id}" aria-hidden="true">${preview}</div></a>`).join('')}</nav></section>`;
   mountKitten($('.pet-button'), () => {
     $('.speech strong').textContent = '嗨～小橘和你打招呼啦！';
   });
@@ -149,8 +149,9 @@ async function loadCharacter(character,starter=false) {
   }
 }
 function renderCharacterLearning(data) {
-  $('#han-words').innerHTML=data.words.length?`<div class="word-pills">${data.words.map(word=>`<button class="word-pill" data-say="${escapeHTML(word)}">${escapeHTML(word)}</button>`).join('')}</div>`:'<p class="han-empty">不好意思，没有找到，你去翻翻字典吧。</p>';
-  $('#han-idioms').innerHTML=data.idioms.length?data.idioms.map(idiom=>`<div class="han-idiom"><button data-say="${escapeHTML(idiom.text)}">${escapeHTML(idiom.text)}</button><p>${escapeHTML(idiom.meaning)}</p></div>`).join(''):'<p class="han-empty">不好意思，没有找到，你去翻翻成语词典吧。</p>';
+  const textTag=VOICE_FEATURES_ENABLED?'button':'span';
+  $('#han-words').innerHTML=data.words.length?`<div class="word-pills">${data.words.map(word=>`<${textTag} class="word-pill" ${VOICE_FEATURES_ENABLED?`data-say="${escapeHTML(word)}"`:''}>${escapeHTML(word)}</${textTag}>`).join('')}</div>`:'<p class="han-empty">不好意思，没有找到，你去翻翻字典吧。</p>';
+  $('#han-idioms').innerHTML=data.idioms.length?data.idioms.map(idiom=>`<div class="han-idiom"><${textTag} class="han-idiom-title" ${VOICE_FEATURES_ENABLED?`data-say="${escapeHTML(idiom.text)}"`:''}>${escapeHTML(idiom.text)}</${textTag}><p>${escapeHTML(idiom.meaning)}</p></div>`).join(''):'<p class="han-empty">不好意思，没有找到，你去翻翻成语词典吧。</p>';
   document.querySelectorAll('[data-say]').forEach(button=>button.onclick=()=>speak(button.dataset.say));
 }
 function resetCharacterLearning(message, retry=false, label='重试') {
@@ -235,7 +236,7 @@ function english() {
       }
     }
     const ai=data.source==='azure-ai';
-    $('#word-result').innerHTML=`<div class="result-word word-bilingual"><div class="word-heading"><div class="word-title"><h2>${escapeHTML(value)}</h2><button class="audio-button" id="pronounce" type="button" aria-label="听单词发音">${speakerIcon}</button></div><span class="phonetic">${escapeHTML(data.ipa)}</span></div><p class="definition word-translation">${escapeHTML(data.meaning)}</p></div><div class="example word-example"><div>${escapeHTML(data.example)}<br><small>${escapeHTML(data.translation)}</small></div><button class="audio-button" id="pronounce-example" type="button" aria-label="听例句发音">${speakerIcon}</button></div><div class="result-actions"><button class="secondary" id="add-word">${Object.hasOwn(progress,value)?'✓ 已加入单词卡':'＋ 加入单词卡'}</button></div>${ai?'<p class="dictionary-ai-note">AI 生成 · 请家长核对</p>':''}`;
+    $('#word-result').innerHTML=`<div class="result-word word-bilingual"><div class="word-heading"><div class="word-title"><h2>${escapeHTML(value)}</h2><button class="audio-button" id="pronounce" type="button" aria-label="听单词发音" ${VOICE_FEATURES_ENABLED?'':'hidden'}>${speakerIcon}</button></div><span class="phonetic">${escapeHTML(data.ipa)}</span></div><p class="definition word-translation">${escapeHTML(data.meaning)}</p></div><div class="example word-example ${VOICE_FEATURES_ENABLED?'':'without-audio'}"><div>${escapeHTML(data.example)}<br><small>${escapeHTML(data.translation)}</small></div><button class="audio-button" id="pronounce-example" type="button" aria-label="听例句发音" ${VOICE_FEATURES_ENABLED?'':'hidden'}>${speakerIcon}</button></div><div class="result-actions"><button class="secondary" id="add-word">${Object.hasOwn(progress,value)?'✓ 已加入单词卡':'＋ 加入单词卡'}</button></div>${ai?'<p class="dictionary-ai-note">AI 生成 · 请家长核对</p>':''}`;
     $('#pronounce').onclick=()=>speak(value,'en-US');
     $('#pronounce-example').onclick=()=>speak(data.example,'en-US');
     $('#add-word').onclick=()=>{
@@ -249,6 +250,7 @@ function english() {
   lookup('apple');
 }
 function talk() {
+  if(!VOICE_FEATURES_ENABLED)return home();
   voiceChat?.dispose();
   voiceChat=mountVoiceChat(main,{isSoundOn:()=>sound});
 }
@@ -262,12 +264,19 @@ function route() {
   hanLoad++;
   if(writer){writer.pauseAnimation();writer=null;}
   cancelSpeech();
-  const page=location.hash.slice(1)||'home';({home,chinese,english,talk,cards}[page]||home)();window.scrollTo(0,0);
+  let page=location.hash.slice(1)||'home';
+  if(page==='talk' && !VOICE_FEATURES_ENABLED){
+    page='home';
+    history.replaceState(null,'','#home');
+  }
+  ({home,chinese,english,talk,cards}[page]||home)();window.scrollTo(0,0);
 }
+$('#sound').hidden=!VOICE_FEATURES_ENABLED;
+$('#speech-settings').hidden=!VOICE_FEATURES_ENABLED;
 $('#sound').onclick=()=>{sound=!sound;$('#sound').setAttribute('aria-checked',String(sound));$('#sound .switch-state').textContent=sound?'开':'关';voiceChat?.refreshSound();if(!sound)cancelSpeech();};
 let settingsError='';
 const offlineSettings=mountOfflineSettings($('#azure-dialog'));
-const speechSettings=mountSpeechSettings($('#azure-dialog'),{toast,pause:()=>{voiceChat?.pause();cancelSpeech();}});
+const speechSettings=VOICE_FEATURES_ENABLED?mountSpeechSettings($('#azure-dialog'),{toast,pause:()=>{voiceChat?.pause();cancelSpeech();}}):null;
 function updateSetupStatus() {
   const details=connectionDetails();
   $('#azure-status').textContent=settingsError;
@@ -287,7 +296,7 @@ function restoreSettings() {
 $('#parent-settings').onclick=()=>{
   voiceChat?.pause();
   cancelSpeech();
-  speechSettings.refresh();
+  speechSettings?.refresh();
   const details=connectionDetails();
   $('#azure-endpoint').value=details?.endpoint||'';
   $('#azure-deployment').value=details?.deployment||'';
@@ -301,7 +310,7 @@ $('#close-azure').onclick=()=>{cancelSpeech();$('#azure-dialog').close();};
 $('#azure-dialog').addEventListener('close',()=>{
   voiceChat?.pause();
   $('#azure-key').value='';
-  speechSettings.clearKey();
+  speechSettings?.clearKey();
   cancelSpeech();
 });
 $('#azure-form').onsubmit=event=>{
@@ -339,13 +348,13 @@ window.addEventListener('pagehide',()=>{
   learningController?.abort();
   offlineSettings.pause();
   suspendSpeech();
-  speechSettings.clearKey();
+  speechSettings?.clearKey();
   suspendAzure();
   $('#azure-key').value='';
   $('#parent-settings').classList.remove('azure-active');
 });
 window.addEventListener('pageshow',event=>{
-  if(event.persisted){restoreSettings();speechSettings.restore();if(location.hash==='#english')english();if(location.hash==='#talk')talk();if(location.hash==='#chinese')resetCharacterLearning('',isAzureEnabled(),'加载');}
+  if(event.persisted){restoreSettings();speechSettings?.restore();if(location.hash==='#english')english();if(location.hash==='#talk')route();if(location.hash==='#chinese')resetCharacterLearning('',isAzureEnabled(),'加载');}
 });
 restoreSettings();
 document.addEventListener('visibilitychange',()=>{if(document.hidden)cancelSpeech();});

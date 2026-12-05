@@ -1,6 +1,7 @@
 import {chromium,webkit} from 'playwright';
 import assert from 'node:assert/strict';
 import sharp from 'sharp';
+import {enableRetainedVoiceFeatures} from './test-support.mjs';
 
 const icon=await sharp('dist/apple-touch-icon-kitty.png').metadata();
 assert.equal(icon.width,180);
@@ -12,6 +13,7 @@ for(const [name,engine,options] of [
   const browser=await engine.launch({headless:true,...options});
   try {
     const context=await browser.newContext({serviceWorkers:'block'});
+    await enableRetainedVoiceFeatures(context);
     await context.addInitScript(()=>{
       localStorage.setItem('sprout-azure-settings',JSON.stringify({endpoint:'https://input-test.openai.azure.com',deployment:'test',key:'fake-openai-key',enabled:true}));
       localStorage.setItem('sprout-speech-settings',JSON.stringify({region:'eastus',key:'fake-speech-key',enabled:true}));

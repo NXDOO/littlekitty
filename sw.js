@@ -1,4 +1,4 @@
-const CACHE = 'little-sprout-v37';
+const CACHE = 'little-sprout-v38';
 const PACK_CACHE='sprout-stroke-packs-v1';
 const FILES = ['./','./index.html','./style.css','./app.js','./azure.js','./speech.js','./speech-input.js','./voice-chat.js','./chat-history.js','./flashcards.js','./vocabulary.js','./kitten.js','./offline.js','./assets/kitten-idle.svg','./assets/kitten-wave.svg','./manifest.webmanifest','./icon.svg','./icon-192.png','./icon-512.png','./apple-touch-icon-kitty.png','./vendor/hanzi-writer.min.js','./vendor/speech-sdk.js','./data/index.json','./data/offline.json',...['好','学','大','小','日','月','山','水','木','人'].map(c=>'./data/'+encodeURIComponent(c)+'.json')];
 let catalog;

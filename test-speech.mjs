@@ -1,5 +1,6 @@
 import {chromium,webkit} from 'playwright';
 import assert from 'node:assert/strict';
+import {enableRetainedVoiceFeatures} from './test-support.mjs';
 
 for(const [name,engine,options] of [
   ['chromium',chromium,{executablePath:'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'}],
@@ -8,6 +9,7 @@ for(const [name,engine,options] of [
   const browser=await engine.launch({headless:true,...options});
   try {
     const context=await browser.newContext({serviceWorkers:'block',viewport:{width:1024,height:768}});
+    await enableRetainedVoiceFeatures(context);
     await context.addInitScript(()=>{
       window.speechTest={audio:[],revoked:[],native:[],blocked:false};
       const revoke=URL.revokeObjectURL.bind(URL);

@@ -210,4 +210,22 @@ dialog::backdrop{background:#503a4555}
 @keyframes kitten-tail{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
 @keyframes kitten-mouth{0%,30%,65%,100%{transform:scaleY(.75)}45%,50%{transform:scaleY(.2)}}
 @keyframes kitten-wave{0%{transform:rotate(-135deg)}6%{transform:rotate(-90deg)}16%,100%{transform:rotate(0)}23%,51%,79%{transform:rotate(-8deg)}37%,65%,93%{transform:rotate(7deg)}}
+.activities{grid-template-columns:minmax(0,1fr);grid-template-rows:repeat(3,minmax(160px,1fr));gap:16px}
+.activities .activity{display:grid;grid-template-columns:minmax(0,1fr) 126px;align-items:center;gap:24px;min-height:160px;padding:22px 28px}
+.activity-copy{min-width:0}
+.activity-copy h2{margin:9px 0 7px;font-size:27px}
+.activity-copy p{line-height:1.8;font-size:12px}
+.activity-preview{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;width:126px;height:122px;border:1px solid #00000018;border-radius:14px;background:#fffafc;box-shadow:0 5px 0 #0000000c;transform:rotate(5deg);color:var(--ink)}
+.activity-preview strong{font-family:"Avenir Next",Avenir,system-ui,sans-serif;font-size:26px;line-height:1.2}
+.activity-preview>span{font-size:15px}
+.activity-preview .preview-phonetic,.activity-preview .preview-flip{font-size:10px;color:var(--muted)}
+.preview-chinese{gap:3px;transform:rotate(-5deg);background:#fff8ee}
+.activity-preview .preview-pinyin{font-family:"Avenir Next",Avenir,system-ui,sans-serif;font-size:13px;color:#ac633f}
+.activity-preview .preview-character{display:grid;place-items:center;width:78px;height:78px;font-family:"Songti SC","STSong",serif;font-size:57px;line-height:1;color:var(--accent);border:1px solid #d7bda3;background:linear-gradient(45deg,transparent 49.5%,#d7bda3 50%,transparent 50.5%),linear-gradient(-45deg,transparent 49.5%,#d7bda3 50%,transparent 50.5%),linear-gradient(90deg,transparent 49.5%,#d7bda3 50%,transparent 50.5%),linear-gradient(transparent 49.5%,#d7bda3 50%,transparent 50.5%)}
+.preview-cards{background:#fff;box-shadow:-5px 5px 0 #f8eff3,-6px 6px 0 #d5bac5,0 9px 0 #edb9cd}
+#sound[hidden],#speech-settings[hidden],.audio-button[hidden]{display:none}
+.word-example.without-audio{grid-template-columns:minmax(0,1fr)}
+.han-idiom-title{display:inline-block;font-size:19px;min-height:34px}
+@media(max-width:1000px){.activities .activity{grid-template-columns:minmax(0,1fr) 112px;gap:16px;padding:20px}.activity-copy h2{font-size:24px}.activity-preview{width:112px;height:116px}.activity-copy .tag{font-size:8px;letter-spacing:1px}}
+@media(max-width:700px){.activities{grid-template-rows:repeat(3,minmax(140px,1fr));gap:13px}.activities .activity{min-height:140px;grid-template-columns:minmax(0,1fr) 98px;gap:12px;padding:18px 20px}.activity-copy h2{font-size:23px}.activity-copy p{font-size:11px}.activity-preview{width:98px;height:104px}.activity-preview strong{font-size:23px}.activity-preview .preview-character{width:65px;height:65px;font-size:49px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}

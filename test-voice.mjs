@@ -1,6 +1,7 @@
 import {chromium,webkit} from 'playwright';
 import assert from 'node:assert/strict';
 import {mkdir} from 'node:fs/promises';
+import {enableRetainedVoiceFeatures} from './test-support.mjs';
 
 await mkdir('test-results',{recursive:true});
 const azureOrigin='https://sprout-test.openai.azure.com';
@@ -12,6 +13,7 @@ for(const [name,engine,options] of [
   const browser=await engine.launch({headless:true,...options});
   try {
     const context=await browser.newContext({viewport:{width:1024,height:768},serviceWorkers:'block'});
+    await enableRetainedVoiceFeatures(context);
     await context.addInitScript(()=>{
       window.voiceTest={sessions:[],spoken:[],cancels:0};
       class Recognition {
@@ -283,9 +285,9 @@ for(const [name,engine,options] of [
     await page.waitForFunction(()=>document.querySelector('#voice-status').textContent.includes('正在说话'));
     const cancels=await session(()=>window.voiceTest.cancels);
     await page.locator('.back').click();
-    await page.locator('.activity.talk').waitFor();
+    await page.locator('.activity.cards').waitFor();
     assert.ok(await session(()=>window.voiceTest.cancels)>cancels);
-    await page.locator('.activity.talk').click();
+    await page.evaluate(()=>location.hash='#talk');
     await page.locator('.voice-message').first().waitFor();
     assert.equal(await page.locator('.voice-message').count(),1,'Navigation discards active model context, not the local archive');
     assert.ok((await history()).total>0);
@@ -439,11 +441,12 @@ for(const [name,engine,options] of [
       delete window.SpeechRecognition;
       Object.defineProperty(window,'webkitSpeechRecognition',{value:undefined,configurable:true});
     });
-    await page.locator('.back').click();await page.locator('.activity.talk').click();
+    await page.locator('.back').click();await page.evaluate(()=>location.hash='#talk');
     assert.match(await page.locator('#voice-status').innerText(),/无法语音输入/);
     assert.equal(await page.locator('#voice-mic').isDisabled(),true);
     assert.deepEqual(errors,[]);
     const migrationContext=await browser.newContext({serviceWorkers:'block'});
+    await enableRetainedVoiceFeatures(migrationContext);
     const migrationPage=await migrationContext.newPage();
     await migrationPage.goto('http://127.0.0.1:4173/manifest.webmanifest');
     await migrationPage.evaluate(()=>new Promise((resolve,reject)=>{
