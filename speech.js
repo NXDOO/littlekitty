@@ -11,6 +11,10 @@ function validate(config) {
   return {region:config.region,key:config.key.trim(),enabled:config.enabled};
 }
 export const speechDetails = () => settings ? {region:settings.region,enabled:settings.enabled} : null;
+export function speechInputSettings() {
+  if (!settings?.enabled) throw new Error('请先在家长设置中保存并开启 Azure 语音。');
+  return {region:settings.region,key:settings.key};
+}
 export function cancelSpeech() {
   stopPlayback?.();
   stopPlayback = null;

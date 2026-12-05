@@ -73,11 +73,10 @@ for(const [name,engine,options] of [
       await session(()=>window.voiceTest.spoken.at(-1).onend());
       await page.waitForFunction(()=>!document.querySelector('#voice-mic').disabled);
     };
-    async function speak(text,{manual=false}={}){
+    async function speak(text){
       await page.locator('#voice-mic').click();
       await result(text);
-      if(manual)await page.locator('#voice-mic').click();
-      else await end();
+      await end();
     }
     await page.goto('http://127.0.0.1:4173/#talk');
     assert.equal(await page.locator('#voice-mic').isDisabled(),true);
@@ -124,12 +123,14 @@ for(const [name,engine,options] of [
     assert.equal(saved.reply,'I like cats too! What color is your cat?');
     assert.equal(saved.translation,'我也喜欢猫！你的猫是什么颜色的？');
     assert.deepEqual(Object.keys(saved).sort(),['createdAt','id','mode','reply','transcript','translation'],'Persist text and metadata only, never raw audio');
-    await speak('Orange.',{manual:true});
+    await speak('Orange.');
     await page.waitForFunction(()=>document.querySelectorAll('.voice-message').length===5);
     assert.equal(requests.at(-1).messages.length,4,'The next request includes the successful exchange');
     await finishSpeech();
 
     await page.locator('[data-mode="daily"]').click();
+    assert.equal(await page.locator('#voice-hint').isVisible(),false);
+    assert.equal(await page.locator('#voice-hint').textContent(),'');
     await speak('今天很开心');
     await page.waitForFunction(()=>document.querySelectorAll('.voice-message').length===3);
     assert.equal(requests.at(-1).messages.length,2,'Each mode has independent history');
@@ -138,12 +139,14 @@ for(const [name,engine,options] of [
     assert.equal(await session(()=>window.voiceTest.spoken.at(-1).lang),'zh-CN');
     await finishSpeech();
     await page.locator('[data-mode="study"]').click();
+    assert.equal(await page.locator('#voice-hint').isVisible(),false);
     await speak('七加五怎么算');
     await page.waitForFunction(()=>document.querySelectorAll('.voice-message').length===3);
     assert.match(requests.at(-1).messages[0].content,/one small hint/);
     assert.equal(requests.at(-1).messages.length,2);
     await finishSpeech();
     await page.locator('[data-mode="english"]').click();
+    assert.equal(await page.locator('#voice-hint').isVisible(),true);
     assert.equal(await page.locator('.voice-message').count(),5);
     await page.locator('#new-conversation').click();
     assert.equal(await page.locator('.voice-message').count(),1);

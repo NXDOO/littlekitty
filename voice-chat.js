@@ -1,21 +1,22 @@
 import {isAzureEnabled,chatReply} from './azure.js';
-import {saveTranscript,saveReply} from './chat-history.js';
+import {saveTranscript,saveReply,reserveSpeechRequest} from './chat-history.js';
 import {mountKittenHead} from './kitten.js';
-import {startSpeech,cancelSpeech} from './speech.js';
+import {startSpeech,cancelSpeech,speechDetails} from './speech.js';
+import {createAzureRecognition} from './speech-input.js';
 
 const MODES = {
   english:{name:'英语对话',icon:'Aa',subtitle:'LET’S SPEAK ENGLISH',lang:'en-US',hint:'试着说：Hello! I like cats.',welcome:'Hello! I’m Kitty. Let’s talk about something you like.',translation:'你好，我是小橘。我们聊聊你喜欢的东西吧！'},
-  study:{name:'学习辅助',icon:'✎',subtitle:'LET’S FIGURE IT OUT',lang:'zh-CN',hint:'试着说：小橘，七加五应该怎么算？',welcome:'遇到不会的地方没关系。说说你的问题，我们一步一步想。',translation:''},
-  daily:{name:'日常对话',icon:'☀',subtitle:'A LITTLE CHAT',lang:'zh-CN',hint:'试着说：小橘，今天我很开心。',welcome:'我在这儿呢！今天有什么有趣的事情，想和我分享吗？',translation:''}
+  study:{name:'学习辅助',icon:'✎',subtitle:'LET’S FIGURE IT OUT',lang:'zh-CN',welcome:'遇到不会的地方没关系。说说你的问题，我们一步一步想。',translation:''},
+  daily:{name:'日常对话',icon:'☀',subtitle:'A LITTLE CHAT',lang:'zh-CN',welcome:'我在这儿呢！今天有什么有趣的事情，想和我分享吗？',translation:''}
 };
 const MIC = '<svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><rect x="11" y="3" width="10" height="17" rx="5" fill="none" stroke="currentColor" stroke-width="2.3"/><path d="M7 15v2a9 9 0 0 0 18 0v-2M16 26v4m-5 0h10" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/></svg>';
 
 export function mountVoiceChat(root, {isSoundOn}) {
   const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-  const supported = !!Recognition && window.isSecureContext;
+  const supported = () => window.isSecureContext && (speechDetails()?.enabled ? !!navigator.mediaDevices?.getUserMedia : !!Recognition);
   const conversations = {english:[],daily:[],study:[]};
   let mode = 'english', state = 'idle', disposed = false, revision = 0;
-  let recognition, request, watchdog, noTextTimer, inactivityTimer;
+  let recognition, recognitionRequest, request, watchdog, noTextTimer, inactivityTimer;
   root.innerHTML = `<div class="page-top"><a class="back" href="#home">← 返回</a><div><h1>AI 对话</h1></div></div>
     <div class="voice-layout">
       <aside class="panel voice-aside"><span class="eyebrow">LET’S TALK</span><h2>今天聊什么？</h2><nav aria-label="对话类型">${Object.entries(MODES).map(([id,m])=>`<button class="voice-mode" data-mode="${id}" aria-pressed="${id==='english'}"><span class="mode-icon">${m.icon}</span><span>${m.name}<small>${m.subtitle}</small></span></button>`).join('')}</nav><div class="voice-aside-pet"></div></aside>
@@ -41,16 +42,16 @@ export function mountVoiceChat(root, {isSoundOn}) {
   function updateControls() {
     if (disposed) return;
     const mic = find('#voice-mic');
-    mic.disabled = !supported || !isAzureEnabled() || ['thinking','speaking','finishing'].includes(state);
+    mic.disabled = !supported() || !isAzureEnabled() || state!=='idle';
     mic.classList.toggle('listening',state==='listening');
-    mic.setAttribute('aria-label',state==='listening'?'结束并发送语音':'开始语音输入');
-    mic.querySelector('span').textContent=state==='listening'?'说完了，发送':state==='finishing'?'正在结束录音…':state==='thinking'?'小橘在想…':state==='speaking'?'小橘在说话…':'点击说话';
+    mic.setAttribute('aria-label',state==='listening'?'正在听，停顿后自动发送':'开始语音输入');
+    mic.querySelector('span').textContent=state==='starting'?'正在连接语音…':state==='listening'?'正在听…':state==='finishing'?'正在确认这一句…':state==='thinking'?'小橘在想…':state==='speaking'?'小橘在说话…':'点击说话';
     const cancel=find('#cancel-voice');
     cancel.hidden=state==='idle';
     cancel.textContent=state==='speaking'?'停止朗读':'取消本轮';
   }
   function idleMessage() {
-    if(!supported)return '当前环境无法语音输入。请在支持语音识别的 iPad Safari 中打开 HTTPS 网站，并检查系统语音与麦克风设置。';
+    if(!supported())return '当前环境无法语音输入。请在支持语音识别的 iPad Safari 中打开 HTTPS 网站，并检查系统语音与麦克风设置。';
     if(!isAzureEnabled())return '';
     return '准备好啦，点击麦克风开始。';
   }
@@ -71,17 +72,19 @@ export function mountVoiceChat(root, {isSoundOn}) {
     const selected=MODES[mode];
     find('#voice-title').textContent=selected.name;
     find('#voice-eyebrow').textContent=selected.subtitle;
-    find('#voice-hint').textContent=selected.hint;
+    find('#voice-hint').textContent=selected.hint || '';
+    find('#voice-hint').hidden=!selected.hint;
     messages.replaceChildren();
     addMessage(selected.welcome,{translation:selected.translation,local:true});
     for(const turn of conversations[mode])addMessage(turn.content,{role:turn.role,translation:turn.translation});
     root.querySelectorAll('[data-mode]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.mode===mode)));
-    status(idleMessage(),!supported);
+    status(idleMessage(),!supported());
     updateControls();
   }
   function stopCurrent() {
     revision++;
     clearListeningTimers();
+    recognitionRequest?.abort();recognitionRequest=null;
     request?.abort();request=null;
     if(recognition){
       const previous=recognition;
@@ -101,7 +104,7 @@ export function mountVoiceChat(root, {isSoundOn}) {
     stopCurrent();
     if(disposed)return;
     find('#voice-transcript').textContent='';
-    status(idleMessage(),!supported);
+    status(idleMessage(),!supported());
     updateControls();
   }
   function playReply(text,version) {
@@ -149,23 +152,32 @@ export function mountVoiceChat(root, {isSoundOn}) {
     recognition.stop();
     if(state==='finishing')watchdog=setTimeout(()=>{if(state==='finishing'){stopCurrent();status('语音识别没有及时结束，请再试一次。',true);updateControls();}},8000);
   }
-  function listen() {
-    if(state==='listening'){finishListening();return;}
-    if(state!=='idle' || !supported || !isAzureEnabled())return;
+  async function listen() {
+    if(state!=='idle' || !supported() || !isAzureEnabled())return;
     stopCurrent();
     const version=revision;
-    const session=new Recognition();recognition=session;
+    const cloud=!!speechDetails()?.enabled;
+    const controller=new AbortController();recognitionRequest=controller;
+    state='starting';status(cloud?'正在连接 Azure 语音，请允许麦克风权限。':'正在开启麦克风，请在浏览器提示时允许权限。');updateControls();
+    noTextTimer=setTimeout(()=>{
+      if(version!==revision || !['starting','listening'].includes(state))return;
+      const starting=state==='starting';
+      pause();
+      status(starting?'语音没有及时启动，已暂停。请检查麦克风权限和网络后再试。':'暂时没听到话，已暂停。想说的时候再点麦克风。',starting);
+    },8000);
+    let session;
+    try {
+      if(cloud)await reserveSpeechRequest();
+      controller.signal.throwIfAborted();
+      session=cloud?await createAzureRecognition(MODES[mode].lang,controller.signal):new Recognition();
+      if(disposed || version!==revision){session.abort();return;}
+      recognition=session;
     let finalText='',lastRecognized='';
     session.lang=MODES[mode].lang;session.continuous=false;session.interimResults=true;session.maxAlternatives=1;
-    state='listening';status('正在开启麦克风，请在浏览器提示时允许权限。');updateControls();
     session.onstart=()=>{
       if(disposed || version!==revision)return;
-      status('正在听你说… 说完会自动发送，也可以点击「说完了，发送」。');
-      noTextTimer=setTimeout(()=>{
-        if(version!==revision || state!=='listening')return;
-        pause();
-        status('暂时没听到话，已暂停。想说的时候再点麦克风。');
-      },8000);
+      state='listening';updateControls();
+      status('说完停顿 5 秒，小橘会自动接着聊。');
     };
     session.onresult=event=>{
       if(disposed || version!==revision)return;
@@ -181,7 +193,7 @@ export function mountVoiceChat(root, {isSoundOn}) {
         lastRecognized=recognized;
         clearTimeout(noTextTimer);
         clearTimeout(inactivityTimer);
-        inactivityTimer=setTimeout(()=>{if(version===revision)finishListening();},5000);
+        if(!cloud)inactivityTimer=setTimeout(()=>{if(version===revision)finishListening();},5000);
       }
     };
     session.onerror=event=>{
@@ -191,6 +203,10 @@ export function mountVoiceChat(root, {isSoundOn}) {
         'service-not-allowed':'系统语音识别服务不可用，请检查 Safari、系统语音和权限设置。',
         'audio-capture':'没有可用的麦克风，请检查设备是否被其他应用占用。',
         'network':'语音识别网络连接失败，请联网后再试。',
+        'azure-auth':'Azure 语音识别认证失败，请检查 Speech 密钥和资源区域。',
+        'azure-limit':'Azure 语音识别额度不足或请求过多，请稍后再试。',
+        'azure-request':'Azure 语音识别请求不可用，请检查 Speech 资源和语言支持。',
+        'azure-network':'Azure 语音识别连接失败，请检查网络和资源连接。未改用系统识别。',
         'no-speech':'这次没听清楚，请靠近一点再说。',
         'language-not-supported':'当前系统不支持这个识别语言，请检查设备语言和语音设置。',
         'aborted':'语音输入已取消，请重新点击麦克风。'
@@ -199,16 +215,20 @@ export function mountVoiceChat(root, {isSoundOn}) {
     };
     session.onend=()=>{
       if(disposed || version!==revision)return;
-      clearListeningTimers();recognition=null;
+      clearListeningTimers();recognition=null;recognitionRequest=null;
       session.onstart=session.onresult=session.onend=session.onerror=null;
       if(finalText)void send(finalText,version);
       else {state='idle';status('这次没有识别到完整的话，请再说一次。',true);updateControls();}
     };
-    try {
       session.start();
       watchdog=setTimeout(finishListening,30000);
-    } catch {
-      stopCurrent();status('无法开启语音识别，请检查麦克风权限并重新点击。',true);updateControls();
+    } catch(error) {
+      if(disposed || version!==revision || controller.signal.aborted)return;
+      stopCurrent();
+      const message=error.name==='NotAllowedError'?'麦克风权限未获允许，请让家长检查设备和网站设置。'
+        : error.name==='NotFoundError'?'没有可用的麦克风，请检查设备。'
+        : cloud?error.message:'无法开启语音识别，请检查麦克风权限并重新点击。';
+      status(message,true);updateControls();
     }
   }
   find('#voice-mic').onclick=listen;

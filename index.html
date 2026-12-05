@@ -9,7 +9,7 @@
   <meta name="apple-mobile-web-app-title" content="小橘学伴">
   <title>小橘学伴 · 每天长大一点点</title>
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="./icon-192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon-kitty.png">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="stylesheet" href="./style.css">
 </head>
@@ -43,8 +43,8 @@
       <form id="speech-form" autocomplete="off">
         <label for="speech-region">Speech 资源区域</label><select id="speech-region" required></select>
         <label for="speech-key">Speech API 密钥</label><input id="speech-key" type="password" autocomplete="off" required>
-        <label class="spaced-setting" for="speech-enabled"><span>使用女生童声</span><input id="speech-enabled" type="checkbox" role="switch" checked></label>
-        <p class="review-note">中英文：晓悠 Multilingual · 英文使用美音。密钥保存在本机。</p>
+        <label class="spaced-setting" for="speech-enabled"><span>使用 Azure 语音</span><input id="speech-enabled" type="checkbox" role="switch" checked></label>
+        <p class="review-note">中英文：晓悠 Multilingual · 英文使用美音。语音输入发往 Azure，不保存录音。密钥保存在本机。</p>
         <p id="speech-status" class="error" role="status" hidden></p>
         <div class="result-actions"><button class="primary" type="submit">保存童声设置</button><button class="secondary" id="clear-speech" type="button">清除童声设置</button><button class="secondary" id="try-speech-zh" type="button">试听中文</button><button class="secondary" id="try-speech-en" type="button">试听英文</button></div>
       </form>

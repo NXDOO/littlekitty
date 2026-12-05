@@ -1,6 +1,6 @@
-const CACHE = 'little-sprout-v34';
+const CACHE = 'little-sprout-v36';
 const PACK_CACHE='sprout-stroke-packs-v1';
-const FILES = ['./','./index.html','./style.css','./app.js','./azure.js','./speech.js','./voice-chat.js','./chat-history.js','./flashcards.js','./vocabulary.js','./kitten.js','./offline.js','./assets/kitten-idle.svg','./assets/kitten-wave.svg','./manifest.webmanifest','./icon.svg','./icon-192.png','./icon-512.png','./vendor/hanzi-writer.min.js','./data/index.json','./data/offline.json',...['好','学','大','小','日','月','山','水','木','人'].map(c=>'./data/'+encodeURIComponent(c)+'.json')];
+const FILES = ['./','./index.html','./style.css','./app.js','./azure.js','./speech.js','./speech-input.js','./voice-chat.js','./chat-history.js','./flashcards.js','./vocabulary.js','./kitten.js','./offline.js','./assets/kitten-idle.svg','./assets/kitten-wave.svg','./manifest.webmanifest','./icon.svg','./icon-192.png','./icon-512.png','./apple-touch-icon-kitty.png','./vendor/hanzi-writer.min.js','./vendor/speech-sdk.js','./data/index.json','./data/offline.json',...['好','学','大','小','日','月','山','水','木','人'].map(c=>'./data/'+encodeURIComponent(c)+'.json')];
 let catalog;
 async function packedCharacter(character) {
   if(!await caches.has(PACK_CACHE))return null;

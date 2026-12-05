@@ -50,10 +50,10 @@ async function transaction(mode,action,storeName = STORE) {
   }
 }
 
-export async function reserveChatRequest() {
+async function reserveRequest(key) {
   // Read/write transactions serialize the daily reservation across tabs.
   const outcome = await transaction('readwrite',(store,done) => {
-    store.get('daily').onsuccess = event => {
+    store.get(key).onsuccess = event => {
       const previous = event.target.result;
       if (previous !== undefined && (!previous || typeof previous.day !== 'string' ||
           !/^\d{4}-\d{2}-\d{2}$/.test(previous.day) || !Number.isInteger(previous.count) ||
@@ -64,13 +64,17 @@ export async function reserveChatRequest() {
       const day = dayFormat.format(Date.now());
       const count = previous?.day === day ? previous.count : 0;
       if (count >= 500) { done('limited'); return; }
-      store.put({day,count:count+1},'daily');
+      store.put({day,count:count+1},key);
       done('reserved');
     };
   },USAGE_STORE);
   if (outcome === 'invalid') throw new Error('每日使用记录已损坏，本轮没有发送。请让家长检查本机数据。');
-  if (outcome === 'limited') throw new Error('今天已经聊了 500 次啦，先休息一下，明天再来。');
+  if (outcome === 'limited') throw new Error(key==='daily'
+    ? '今天已经聊了 500 次啦，先休息一下，明天再来。'
+    : '今天已经开启语音 500 次啦，先休息一下，明天再来。');
 }
+export const reserveChatRequest = () => reserveRequest('daily');
+export const reserveSpeechRequest = () => reserveRequest('speech-daily');
 
 export function saveTranscript(mode,transcript) {
   return transaction('readwrite',(store,done) => {

@@ -28,6 +28,20 @@ for(const [name,engine,options] of [
         abort(){}
         stop(){this.onend?.();}
       };
+      Object.defineProperty(navigator,'mediaDevices',{configurable:true,value:{getUserMedia:async()=>({getTracks:()=>[{stop(){}}]})}});
+      window.SpeechSDK={
+        PropertyId:{SpeechServiceConnection_InitialSilenceTimeoutMs:1,Speech_SegmentationSilenceTimeoutMs:2},
+        ResultReason:{RecognizedSpeech:1,NoMatch:2},
+        CancellationReason:{EndOfStream:1},CancellationErrorCode:{},
+        SpeechConfig:{fromSubscription:()=>({setProperty(){}})},
+        AudioConfig:{fromStreamInput:()=>({close(){}})},
+        SpeechRecognizer:class {
+          static enableTelemetry(){}
+          startContinuousRecognitionAsync(){window.speechTest.recognition=this;this.sessionStarted?.();}
+          stopContinuousRecognitionAsync(done){done();}
+          close(){}
+        }
+      };
     });
     const page=await context.newPage(),errors=[],requests=[];
     let responseMode='ok',release;
@@ -130,10 +144,9 @@ for(const [name,engine,options] of [
     await page.goto('http://127.0.0.1:4173/#talk');
     await page.locator('[data-mode=study]').click();
     await page.locator('#voice-mic').click();
+    await page.waitForFunction(()=>!!window.speechTest.recognition);
     await page.evaluate(()=>{
-      const result=[{transcript:'七加五怎么算'}];result.isFinal=true;
-      window.speechTest.recognition.onresult({results:[result]});
-      window.speechTest.recognition.onend();
+      window.speechTest.recognition.recognized(null,{result:{text:'七加五怎么算',reason:window.SpeechSDK.ResultReason.RecognizedSpeech}});
     });
     await page.waitForFunction(()=>document.querySelector('#voice-status').textContent.includes('正在说话'));
     assert.equal(await page.locator('#voice-mic').isDisabled(),true);

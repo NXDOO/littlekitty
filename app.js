@@ -299,6 +299,7 @@ $('#parent-settings').onclick=()=>{
 };
 $('#close-azure').onclick=()=>{cancelSpeech();$('#azure-dialog').close();};
 $('#azure-dialog').addEventListener('close',()=>{
+  voiceChat?.pause();
   $('#azure-key').value='';
   speechSettings.clearKey();
   cancelSpeech();

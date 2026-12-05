@@ -14,13 +14,22 @@ for(const bank of WORD_BANKS)for(const [word,ipa,meaning,example,translation] of
   vocabularyWords.add(key);
 }
 if(vocabularyWords.size!==Object.keys(VOCABULARY).length)throw new Error('Vocabulary index does not match word banks');
+const artwork=await readFile('assets/kitten-idle.svg','utf8');
+const definitions=artwork.match(/<defs>[\s\S]*?<\/defs>/)?.[0];
+const headStart=artwork.indexOf('<g id="head">');
+const head=artwork.slice(headStart,artwork.lastIndexOf('</g>')).trim();
+if(!definitions || headStart<0 || !head.endsWith('</g>'))throw new Error('Kitten icon source is missing its head or definitions');
+await writeFile('icon.svg',`<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512"><rect width="512" height="512" fill="#fcf3f4"/><svg x="32" y="48" width="448" height="416" viewBox="22 -4 312 272">${definitions}${head}</svg></svg>\n`);
 for(const size of [192,512]) await sharp('icon.svg').resize(size,size).png().toFile(`icon-${size}.png`);
-const files=['index.html','style.css','app.js','azure.js','speech.js','voice-chat.js','chat-history.js','flashcards.js','vocabulary.js','kitten.js','offline.js','manifest.webmanifest','icon.svg','icon-192.png','icon-512.png','sw.js'];
+await sharp('icon.svg').resize(180,180).png().toFile('apple-touch-icon-kitty.png');
+const files=['index.html','style.css','app.js','azure.js','speech.js','speech-input.js','voice-chat.js','chat-history.js','flashcards.js','vocabulary.js','kitten.js','offline.js','manifest.webmanifest','icon.svg','icon-192.png','icon-512.png','apple-touch-icon-kitty.png','sw.js'];
 await rm('dist',{recursive:true,force:true});
 await mkdir('dist',{recursive:true});
 for(const file of files)await copyFile(file,`dist/${file}`);
 await cp('vendor','dist/vendor',{recursive:true});
 await cp('assets','dist/assets',{recursive:true});
+await copyFile('node_modules/microsoft-cognitiveservices-speech-sdk/distrib/browser/microsoft.cognitiveservices.speech.sdk.bundle-min.js','dist/vendor/speech-sdk.js');
+await copyFile('node_modules/microsoft-cognitiveservices-speech-sdk/LICENSE','dist/vendor/SPEECH-SDK-LICENSE');
 await mkdir('dist/data');
 await mkdir('dist/data/packs');
 const source='node_modules/hanzi-writer-data';
